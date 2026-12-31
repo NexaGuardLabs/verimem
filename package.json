@@ -7,6 +7,21 @@
   "bin": {
     "verimem": "./dist/cli.js"
   },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "SKILL.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NexaGuardLabs/verimem.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NexaGuardLabs/verimem/issues"
+  },
+  "homepage": "https://github.com/NexaGuardLabs/verimem#readme",
+  "author": "Yogesh Pardhi (NexaGuard Labs) <yogeshpardhi13@gmail.com>",
   "scripts": {
     "dev": "tsx watch src/cli.ts serve",
     "build": "tsc",
@@ -26,7 +41,7 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

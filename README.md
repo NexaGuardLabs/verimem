@@ -21,15 +21,76 @@ VeriMem is an MIT-licensed, zero-cost AI memory infrastructure powered by single
 
 ---
 
-## 60-Second Local Setup
+## VeriMem vs. Mem0 vs. Cognee
 
-**Requirements:** Node.js `>=22.0.0`.
+| Capability | **VeriMem** | Mem0 (Self-Hosted / Cloud) | Cognee |
+| :--- | :--- | :--- | :--- |
+| **Monthly Cost** | **\$0/mo** (100% local) | Paid cloud or infra-heavy self-host | Infra-heavy self-host |
+| **Storage Footprint** | **Single-file SQLite + FTS5** | Vector DB + Graph DB + Redis | Vector DB + Graph DB + LLM calls |
+| **Docker Required** | **Zero Docker** (`npx -y verimem mcp`) | Docker Compose stack | Docker + external services |
+| **License** | **MIT** | Apache 2.0 (Cloud features gated) | Apache 2.0 |
+| **Contract Safety** | **Strict Zod + `Result<T, E>` + Property Fuzzing** | Runtime exceptions | Runtime exceptions |
+
+---
+
+## Zero-Clone `npx` Quick Start
+
+**Requirements:** Node.js `>=20.0.0`.
+
+Run VeriMem instantly via `npx` without cloning:
+
+```bash
+# Start the stdio MCP server (4 tools)
+npx -y verimem mcp
+
+# Start the REST API server (default PORT=3456)
+npx -y verimem serve
+```
+
+### 1-Click MCP Configuration
+
+**Antigravity / Claude Desktop / Cursor (`mcp_config.json` / `claude_desktop_config.json` / `.cursor/mcp.json`):**
+
+```json
+{
+  "mcpServers": {
+    "verimem": {
+      "command": "npx",
+      "args": ["-y", "verimem", "mcp"],
+      "env": {
+        "REDACT_PII": "true"
+      }
+    }
+  }
+}
+```
+
+**VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "verimem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "verimem", "mcp"],
+      "env": {
+        "REDACT_PII": "true"
+      }
+    }
+  }
+}
+```
+
+---
+
+## 60-Second Local Setup (From Source)
 
 > **Security defaults:** VeriMem binds to `127.0.0.1` by default and disables CORS unless `CORS_ORIGIN` is set. Binding to any non-loopback `HOST` (such as `0.0.0.0` in Docker) requires `VERIMEM_API_KEY`.
 
 ### Windows (PowerShell)
 ```powershell
-git clone https://github.com/payyogi13/verimem.git
+git clone https://github.com/NexaGuardLabs/verimem.git
 Set-Location verimem
 Copy-Item .env.example .env
 npm install
@@ -40,7 +101,7 @@ npm start
 
 ### macOS / Linux (Bash)
 ```bash
-git clone https://github.com/payyogi13/verimem.git
+git clone https://github.com/NexaGuardLabs/verimem.git
 cd verimem
 cp .env.example .env
 npm install
@@ -119,5 +180,13 @@ docker compose up -d
 
 ### One-Click GitHub Release
 ```powershell
-.\scripts\deploy-github.ps1 -RepoUrl "https://github.com/payyogi13/verimem.git"
+.\scripts\deploy-github.ps1 -RepoUrl "https://github.com/NexaGuardLabs/verimem.git"
 ```
+
+---
+
+## Part of the NexaGuard Labs AI Suite
+
+- **[VeriSlim](https://github.com/NexaGuardLabs/verislim)** — Cut 40%–75% of AI agent token spend (CLI filter, SQLite sandbox, TOON encoder, MCP + REST).
+- **[VeriMem](https://github.com/NexaGuardLabs/verimem)** — \$0/mo single-file SQLite universal AI memory layer (MCP + REST + WhatsApp ready).
+- **[VeriSkills](https://github.com/NexaGuardLabs/VeriSkills)** — 10 hard-gated `SKILL.md` engineering, debugging, UI-audit, and token-saving skills.
