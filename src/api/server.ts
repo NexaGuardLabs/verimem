@@ -12,6 +12,60 @@ export interface ServerOptions {
   readonly rateLimitMax?: number | undefined;
 }
 
+export interface ServeConfig {
+  readonly host: string;
+  readonly port: number;
+  readonly apiKey?: string | undefined;
+  readonly corsOrigin?: string | undefined;
+  readonly rateLimitWindowMs?: number | undefined;
+  readonly rateLimitMax?: number | undefined;
+}
+
+export function resolveServeConfig(
+  env: Record<string, string | undefined>,
+): Result<ServeConfig> {
+  const host = env['HOST']?.trim() || '127.0.0.1';
+  const port = Number(env['PORT'] ?? '3456');
+  const apiKey = env['VERIMEM_API_KEY']?.trim() || undefined;
+  const corsOrigin = env['CORS_ORIGIN']?.trim() || undefined;
+  const rateLimitWindowMs = env['RATE_LIMIT_WINDOW_MS']
+    ? Number(env['RATE_LIMIT_WINDOW_MS'])
+    : undefined;
+  const rateLimitMax = env['RATE_LIMIT_MAX'] ? Number(env['RATE_LIMIT_MAX']) : undefined;
+
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return {
+      ok: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: `Invalid PORT: ${env['PORT'] ?? ''}`,
+      },
+    };
+  }
+
+  if (host !== '127.0.0.1' && !apiKey) {
+    return {
+      ok: false,
+      error: {
+        code: 'UNAUTHORIZED',
+        message: `Refusing to bind to ${host} without VERIMEM_API_KEY configured`,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    value: {
+      host,
+      port,
+      apiKey,
+      corsOrigin,
+      rateLimitWindowMs,
+      rateLimitMax,
+    },
+  };
+}
+
 function statusForError(error: ContractError): number {
   switch (error.code) {
     case 'VALIDATION_ERROR':
@@ -40,11 +94,13 @@ export function createApp(engine: MemoryEngine, options: ServerOptions = {}): Ex
   const app = express();
 
   app.use(helmet());
-  app.use(
-    cors({
-      origin: options.corsOrigin ?? '*',
-    }),
-  );
+  if (options.corsOrigin && options.corsOrigin.trim().length > 0) {
+    app.use(
+      cors({
+        origin: options.corsOrigin.trim(),
+      }),
+    );
+  }
   app.use(express.json({ limit: '1mb' }));
 
   app.use(

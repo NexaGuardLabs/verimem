@@ -23,6 +23,10 @@ VeriMem is an MIT-licensed, zero-cost AI memory infrastructure powered by single
 
 ## 60-Second Local Setup
 
+**Requirements:** Node.js `>=22.0.0`.
+
+> **Security defaults:** VeriMem binds to `127.0.0.1` by default and disables CORS unless `CORS_ORIGIN` is set. Binding to any non-loopback `HOST` (such as `0.0.0.0` in Docker) requires `VERIMEM_API_KEY`.
+
 ### Windows (PowerShell)
 ```powershell
 git clone https://github.com/payyogi13/verimem.git
@@ -108,6 +112,7 @@ pm2 start ecosystem.config.cjs
 ```
 
 ### Docker
+Set `VERIMEM_API_KEY` in `.env` (Docker binds `HOST=0.0.0.0` internally and publishes `127.0.0.1:3456:3456`):
 ```bash
 docker compose up -d
 ```

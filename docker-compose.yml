@@ -5,9 +5,12 @@ services:
       dockerfile: Dockerfile
     container_name: verimem
     ports:
-      - "3456:3456"
+      - "127.0.0.1:3456:3456"
     volumes:
       - ./data:/data
     env_file:
       - .env
+    environment:
+      HOST: "0.0.0.0"
+      VERIMEM_API_KEY: ${VERIMEM_API_KEY:?VERIMEM_API_KEY is required}
     restart: unless-stopped

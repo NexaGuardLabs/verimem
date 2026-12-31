@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import 'dotenv/config';
-import { createApp } from './api/server.js';
+import { createApp, resolveServeConfig } from './api/server.js';
 import { MemoryEngine } from './core/engine.js';
 import { SystemClock } from './core/env.js';
 import { RegexPiiRedactor } from './core/pii-redactor.js';
@@ -25,16 +25,14 @@ async function main(): Promise<void> {
   const { engine, store } = createRuntime();
 
   if (command === 'serve') {
-    const port = Number(process.env['PORT'] ?? '3456');
-    const apiKey = process.env['VERIMEM_API_KEY'];
-    const corsOrigin = process.env['CORS_ORIGIN'];
-    const rateLimitWindowMs = process.env['RATE_LIMIT_WINDOW_MS']
-      ? Number(process.env['RATE_LIMIT_WINDOW_MS'])
-      : undefined;
-    const rateLimitMax = process.env['RATE_LIMIT_MAX']
-      ? Number(process.env['RATE_LIMIT_MAX'])
-      : undefined;
+    const configResult = resolveServeConfig(process.env);
+    if (!configResult.ok) {
+      console.error(`Configuration error: ${configResult.error.message}`);
+      store.close();
+      process.exit(1);
+    }
 
+    const { host, port, apiKey, corsOrigin, rateLimitWindowMs, rateLimitMax } = configResult.value;
     const app = createApp(engine, {
       apiKey,
       corsOrigin,
@@ -42,8 +40,8 @@ async function main(): Promise<void> {
       rateLimitMax,
     });
 
-    const server = app.listen(port, () => {
-      console.log(`VeriMem REST API listening on http://localhost:${port}`);
+    const server = app.listen(port, host, () => {
+      console.log(`VeriMem REST API listening on http://${host}:${port}`);
     });
 
     const shutdown = () => {

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createApp } from '../src/api/server.js';
+import { createApp, resolveServeConfig } from '../src/api/server.js';
 import { MemoryEngine } from '../src/core/engine.js';
 import { SystemClock } from '../src/core/env.js';
 import { RegexPiiRedactor } from '../src/core/pii-redactor.js';
@@ -100,5 +100,52 @@ describe('REST API Integration Tests (SQLite FTS5 + Supertest)', () => {
       .send({ userId: '', content: '' });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('disables CORS headers when corsOrigin is not configured, and enables when set', async () => {
+    const appNoCors = setupTestServer();
+    const resNoCors = await request(appNoCors)
+      .get('/health')
+      .set('Origin', 'https://evil.example.com');
+    expect(resNoCors.headers['access-control-allow-origin']).toBeUndefined();
+
+    const store = new SqliteMemoryStore(':memory:');
+    stores.push(store);
+    const engine = new MemoryEngine({
+      clock: new SystemClock(),
+      store,
+      redactor: new RegexPiiRedactor(),
+      redactPii: false,
+    });
+    const appWithCors = createApp(engine, { corsOrigin: 'https://app.example.com' });
+    const resWithCors = await request(appWithCors)
+      .get('/health')
+      .set('Origin', 'https://app.example.com');
+    expect(resWithCors.headers['access-control-allow-origin']).toBe('https://app.example.com');
+  });
+
+  it('resolveServeConfig defaults to 127.0.0.1 and refuses non-loopback host without VERIMEM_API_KEY', () => {
+    const defaultCfg = resolveServeConfig({});
+    expect(defaultCfg.ok).toBe(true);
+    if (defaultCfg.ok) {
+      expect(defaultCfg.value.host).toBe('127.0.0.1');
+      expect(defaultCfg.value.port).toBe(3456);
+    }
+
+    const unsafeCfg = resolveServeConfig({ HOST: '0.0.0.0' });
+    expect(unsafeCfg.ok).toBe(false);
+    if (!unsafeCfg.ok) {
+      expect(unsafeCfg.error.code).toBe('UNAUTHORIZED');
+    }
+
+    const safeRemoteCfg = resolveServeConfig({
+      HOST: '0.0.0.0',
+      VERIMEM_API_KEY: 'my-secret-key',
+    });
+    expect(safeRemoteCfg.ok).toBe(true);
+    if (safeRemoteCfg.ok) {
+      expect(safeRemoteCfg.value.host).toBe('0.0.0.0');
+      expect(safeRemoteCfg.value.apiKey).toBe('my-secret-key');
+    }
   });
 });
