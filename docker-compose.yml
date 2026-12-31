@@ -1,0 +1,13 @@
+services:
+  verimem:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: verimem
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    restart: unless-stopped

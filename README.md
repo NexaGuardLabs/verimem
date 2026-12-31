@@ -1,0 +1,118 @@
+![VeriMem Banner](assets/social-preview.svg)
+
+# VeriMem
+
+**The Free, Self-Hosted, Contract-Verified Universal AI Memory Layer.**
+
+VeriMem is an MIT-licensed, zero-cost AI memory infrastructure powered by single-file SQLite + FTS5, strict Zod contract verification, and native **MCP** + **REST** interfaces. Works seamlessly with **Antigravity**, **Claude Desktop**, **Cursor**, **Windsurf**, **OpenAI**, **Gemini**, **Ollama**, and **WhatsApp bots**.
+
+## Feature Matrix
+
+| Feature | VeriMem |
+| :--- | :--- |
+| **Storage Engine** | Single-file SQLite (WAL mode) + FTS5 full-text search |
+| **Hybrid Ranking** | BM25 relevance + Importance (1–5) + Recency decay |
+| **Interfaces** | Native Stdio MCP Server + Express REST API (`/v1/memory/*`) |
+| **Contract Safety** | Strict Zod schemas, `Result<T, E>` (no unhandled throws), `tsc` strict mode |
+| **Deduplication** | Automatic SHA-256 `(userId, agentId, contentHash)` deduplication |
+| **Privacy & Compliance** | Optional `REDACT_PII=true` masking, TTL auto-expiry, GDPR JSON export |
+| **Verification** | Unit tests (`MemStore` + `FixedClock`), `fast-check` property fuzzing, `supertest` |
+| **Cost** | **$0/month** self-hosted |
+
+---
+
+## 60-Second Local Setup
+
+### Windows (PowerShell)
+```powershell
+git clone https://github.com/payyogi13/verimem.git
+Set-Location verimem
+Copy-Item .env.example .env
+npm install
+npm run verify
+npm run build
+npm start
+```
+
+### macOS / Linux (Bash)
+```bash
+git clone https://github.com/payyogi13/verimem.git
+cd verimem
+cp .env.example .env
+npm install
+npm run verify
+npm run build
+npm start
+```
+
+---
+
+## MCP Configuration (`mcp_config.json`)
+
+Add VeriMem to **Antigravity**, **Claude Desktop**, **Cursor**, or **Windsurf**:
+
+```json
+{
+  "mcpServers": {
+    "verimem": {
+      "command": "node",
+      "args": ["D:/tools/verimem/dist/cli.js", "mcp"],
+      "env": {
+        "DB_PATH": "D:/tools/verimem/data/verimem.db",
+        "REDACT_PII": "true"
+      }
+    }
+  }
+}
+```
+
+Exposed MCP tools: `memory_save`, `memory_recall`, `memory_forget`, `memory_stats`.
+
+---
+
+## REST API Examples
+
+```bash
+# Save a memory
+curl -X POST http://localhost:3456/v1/memory/add \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"alice","content":"Prefers TypeScript and SQLite","tags":["preferences"],"importance":5}'
+
+# Recall context within 2000 chars
+curl -X POST http://localhost:3456/v1/memory/context \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"alice","query":"SQLite","maxChars":2000}'
+
+# Export all memories (GDPR JSON)
+curl http://localhost:3456/v1/memory/export/alice
+```
+
+---
+
+## WhatsApp Integration (`adapters/whatsapp-baileys.ts`)
+
+Use [whatsapp-baileys.ts](adapters/whatsapp-baileys.ts) to scope every user's memory by their sanitized WhatsApp phone number (`wa_<digits>`), ensuring strict tenant isolation across chats.
+
+---
+
+## Production Deployment
+
+### Local
+```bash
+npm start
+```
+
+### PM2
+```bash
+pm2 start ecosystem.config.cjs
+```
+
+### Docker
+```bash
+docker compose up -d
+```
+
+### One-Click GitHub Release
+```powershell
+.\scripts\deploy-github.ps1 -RepoUrl "https://github.com/payyogi13/verimem.git"
+```

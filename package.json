@@ -1,0 +1,53 @@
+{
+  "name": "verimem",
+  "version": "1.0.0",
+  "description": "The Free, Self-Hosted, Contract-Verified Universal AI Memory Layer",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "bin": {
+    "verimem": "./dist/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx watch src/cli.ts serve",
+    "build": "tsc",
+    "start": "node dist/cli.js serve",
+    "mcp": "node dist/cli.js mcp",
+    "verify": "tsc --noEmit && vitest run",
+    "verify:changed": "vitest --changed"
+  },
+  "keywords": [
+    "ai-memory",
+    "mcp",
+    "sqlite",
+    "fts5",
+    "llm",
+    "zod",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.13.10",
+    "@types/supertest": "^6.0.3",
+    "fast-check": "^3.23.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
