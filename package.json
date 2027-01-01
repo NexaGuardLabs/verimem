@@ -28,7 +28,8 @@
     "start": "node dist/cli.js serve",
     "mcp": "node dist/cli.js mcp",
     "verify": "tsc --noEmit && vitest run",
-    "verify:changed": "vitest --changed"
+    "verify:changed": "vitest --changed",
+    "prepublishOnly": "npm run verify && npm run build"
   },
   "keywords": [
     "ai-memory",
@@ -45,7 +46,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "better-sqlite3": "^13.2.0",
+    "better-sqlite3": "^12.11.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

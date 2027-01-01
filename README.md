@@ -35,7 +35,7 @@ VeriMem is an MIT-licensed, zero-cost AI memory infrastructure powered by single
 
 ## Zero-Clone `npx` Quick Start
 
-**Requirements:** Node.js `>=20.0.0`.
+**Requirements:** Node.js `>=22.12.0` (Node 20 is no longer supported).
 
 Run VeriMem instantly via `npx` without cloning:
 
