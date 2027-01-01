@@ -45,6 +45,9 @@ npx -y verimem mcp
 
 # Start the REST API server (default PORT=3456)
 npx -y verimem serve
+
+# Remove expired and soft-deleted memory rows
+npx -y verimem purge
 ```
 
 ### 1-Click MCP Configuration
@@ -110,6 +113,18 @@ npm run build
 npm start
 ```
 
+### CLI Commands
+
+The `verimem` CLI ships three commands:
+
+| Command | Description |
+| :--- | :--- |
+| `verimem serve` | Start the REST API server (default `127.0.0.1:3456`) |
+| `verimem mcp` | Start the stdio MCP server (`memory_save`, `memory_recall`, `memory_forget`, `memory_stats`) |
+| `verimem purge` | Delete expired and soft-deleted memory rows |
+
+All store/recall operations go through the MCP tools or the REST API below — there is no `verimem store` CLI command.
+
 ---
 
 ## MCP Configuration (`mcp_config.json`)
@@ -132,6 +147,15 @@ Add VeriMem to **Antigravity**, **Claude Desktop**, **Cursor**, or **Windsurf**:
 ```
 
 Exposed MCP tools: `memory_save`, `memory_recall`, `memory_forget`, `memory_stats`.
+
+---
+
+## Limits
+
+- Single-node by design: one SQLite file per server. No clustering, sharding, or horizontal scale.
+- Retrieval is keyword/FTS5 (BM25) — semantic/vector search is not included.
+- `REDACT_PII` uses regex heuristics; review the redaction patterns for your data.
+- TTL expiry only removes rows during `purge` or recall; it does not delete them on a background timer.
 
 ---
 

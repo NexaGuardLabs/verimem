@@ -2,6 +2,8 @@
 
 All notable changes to **VeriMem** will be documented in this file.
 
+## [Unreleased]
+
 ## [1.0.2] — 2027-01-01
 
 - **Node.js >= 22.12.0:** Required `engines.node >=22.12.0` (Node 20 is no longer supported).
