@@ -11,7 +11,7 @@ VeriMem is a 100% free, MIT-licensed, self-hosted universal AI memory layer buil
 
 ## Quickstart
 ```bash
-git clone https://github.com/payyogi13/verimem.git
+git clone https://github.com/NexaGuardLabs/verimem.git
 cd verimem
 npm install
 npm run verify

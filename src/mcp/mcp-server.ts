@@ -13,7 +13,7 @@ import type { MemoryEngine } from '../core/engine.js';
 export function createMcpServer(engine: MemoryEngine): McpServer {
   const server = new McpServer({
     name: 'verimem',
-    version: '1.0.1',
+    version: '1.0.2',
   });
 
   server.tool(

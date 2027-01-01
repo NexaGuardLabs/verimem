@@ -2,9 +2,16 @@
 
 All notable changes to **VeriMem** will be documented in this file.
 
+## [1.0.2] — 2027-01-01
+
+- **Node.js >= 22.12.0:** Required `engines.node >=22.12.0` (Node 20 is no longer supported).
+- **Dependencies:** Upgraded `vitest` to `^5.1.2` (clearing `tinypool` / `@vitest/mocker` advisories) and pinned `better-sqlite3` to `^12.11.1` for prebuilt Node 22/24 binary support.
+- **Release Tooling:** Added `"prepublishOnly": "npm run verify && npm run build"` to `package.json`.
+- **Documentation:** Replaced remaining `payyogi13` links with `NexaGuardLabs` in `CHANGELOG.md` and `RELEASE_NOTES_v1.0.0.md`.
+
 ## [1.0.1] — Security Hardening & Node 22+
 
-- **Node.js >= 22:** Updated `engines.node` to `>=22.0.0`, CI matrix to `[22, 24]`, and `Dockerfile` to `node:22-alpine` for both stages.
+- **Node.js >= 22.12.0:** Node `>=22.12.0` is now required and Node 20 is no longer supported (`engines.node`, CI matrix `[22, 24]`, and `Dockerfile` `node:22-alpine` for both stages).
 - **Loopback-First Binding:** Server now listens on `127.0.0.1` by default (`HOST` setting) and refuses to start on any non-loopback host without `VERIMEM_API_KEY`.
 - **Opt-In CORS:** Disabled CORS by default unless `CORS_ORIGIN` is explicitly configured.
 - **Docker Hardening:** Set `HOST=0.0.0.0`, required `VERIMEM_API_KEY`, and published `127.0.0.1:3456:3456` in `docker-compose.yml`.
@@ -23,7 +30,7 @@ VeriMem is a 100% free, MIT-licensed, self-hosted universal AI memory layer buil
 
 ### Quickstart
 ```bash
-git clone https://github.com/payyogi13/verimem.git
+git clone https://github.com/NexaGuardLabs/verimem.git
 cd verimem
 npm install
 npm run verify
