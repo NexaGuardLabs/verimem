@@ -2,6 +2,13 @@
 
 All notable changes to **VeriMem** will be documented in this file.
 
+## [1.0.2] — 2027-01-01
+
+- **Node.js >= 22.12.0:** Required `engines.node >=22.12.0` (Node 20 is no longer supported).
+- **Dependencies:** Upgraded `vitest` to `^5.1.2` (clearing `tinypool` / `@vitest/mocker` advisories) and pinned `better-sqlite3` to `^12.11.1` for prebuilt Node 22/24 binary support.
+- **Release Tooling:** Added `"prepublishOnly": "npm run verify && npm run build"` to `package.json`.
+- **Documentation:** Replaced remaining `payyogi13` links with `NexaGuardLabs` in `CHANGELOG.md` and `RELEASE_NOTES_v1.0.0.md`.
+
 ## [1.0.1] — Security Hardening & Node 22+
 
 - **Node.js >= 22.12.0:** Node `>=22.12.0` is now required and Node 20 is no longer supported (`engines.node`, CI matrix `[22, 24]`, and `Dockerfile` `node:22-alpine` for both stages).
