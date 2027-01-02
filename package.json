@@ -27,7 +27,7 @@
     "build": "tsc",
     "start": "node dist/cli.js serve",
     "mcp": "node dist/cli.js mcp",
-    "verify": "tsc --noEmit && vitest run",
+    "verify": "tsc --noEmit && vitest run && npm run build && node dist/cli.js --help",
     "verify:changed": "vitest --changed",
     "prepublishOnly": "npm run verify && npm run build"
   },
