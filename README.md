@@ -153,9 +153,12 @@ Exposed MCP tools: `memory_save`, `memory_recall`, `memory_forget`, `memory_stat
 ## Limits
 
 - Single-node by design: one SQLite file per server. No clustering, sharding, or horizontal scale.
-- Retrieval is keyword/FTS5 (BM25) — semantic/vector search is not included.
+- Retrieval is keyword/FTS5 (BM25) with NFC substring fallback for Indic scripts (Hindi/Marathi) — semantic/vector embeddings are not included.
+- Near-duplicate and contradiction detection are heuristic flags; existing memories are never auto-deleted.
+- Recalled memories are wrapped as untrusted data (`BEGIN/END UNTRUSTED MEMORY DATA`), not executable instructions.
 - `REDACT_PII` uses regex heuristics; review the redaction patterns for your data.
 - TTL expiry only removes rows during `purge` or recall; it does not delete them on a background timer.
+- Verification uses a **Blood-inspired** workflow (seeded `fast-check` model tests, injectable `env.ts`) — not verified with the Blood compiler.
 
 ---
 
