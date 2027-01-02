@@ -1,6 +1,6 @@
 {
   "name": "verimem",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "The Free, Self-Hosted, Contract-Verified Universal AI Memory Layer",
   "type": "module",
   "main": "./dist/cli.js",
