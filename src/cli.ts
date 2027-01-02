@@ -25,6 +25,11 @@ function createRuntime(): { engine: MemoryEngine; store: SqliteMemoryStore } {
 
 async function main(): Promise<void> {
   const command = process.argv[2] ?? 'serve';
+  if (command === '--help' || command === '-h') {
+    console.log('VeriMem — Contract-Verified Universal AI Memory Layer');
+    console.log('Usage: verimem <serve | mcp | purge | export <userId> [--out <file>] [--force]>');
+    process.exit(0);
+  }
   const { engine, store } = createRuntime();
 
   if (command === 'serve') {
