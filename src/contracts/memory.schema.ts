@@ -138,6 +138,13 @@ export const ForgetMemoryInputSchema = z.object({
 
 export type ForgetMemoryInput = z.input<typeof ForgetMemoryInputSchema>;
 
+export interface MemoryFlag {
+  readonly type: 'near_duplicate' | 'contradiction';
+  readonly existingId: string;
+  readonly similarity?: number;
+  readonly reason: string;
+}
+
 export interface MemoryRecord {
   readonly id: string;
   readonly userId: string;
@@ -150,6 +157,7 @@ export interface MemoryRecord {
   readonly createdAt: number;
   readonly updatedAt: number;
   readonly deletedAt: number | null;
+  readonly flags?: readonly MemoryFlag[];
 }
 
 export interface ScoredMemory extends MemoryRecord {

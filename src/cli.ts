@@ -16,6 +16,8 @@ function createRuntime(): { engine: MemoryEngine; store: SqliteMemoryStore } {
     store,
     redactor: new RegexPiiRedactor(),
     redactPii,
+    rejectJunk: true,
+    rejectUnredactedSecrets: true,
   });
   return { engine, store };
 }
