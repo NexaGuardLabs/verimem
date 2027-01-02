@@ -80,4 +80,6 @@ export interface EngineEnv {
   readonly store: MemoryStore;
   readonly redactor: PiiRedactor;
   readonly redactPii: boolean;
+  readonly rejectJunk?: boolean;
+  readonly rejectUnredactedSecrets?: boolean;
 }
