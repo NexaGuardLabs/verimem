@@ -78,12 +78,19 @@ export const ContentSchema = z
   .min(1, 'content must not be empty')
   .max(10000, 'content must be at most 10,000 characters');
 
+export const SourceSchema = z
+  .string()
+  .trim()
+  .min(1, 'source must not be empty')
+  .max(128, 'source must be at most 128 characters');
+
 export const AddMemoryInputSchema = z.object({
   userId: UserIdSchema,
   agentId: AgentIdSchema.optional().default('default'),
   content: ContentSchema,
   tags: TagsArraySchema.optional().default([]),
   importance: ImportanceSchema.optional().default(3),
+  source: SourceSchema.optional().default('manual'),
   ttlSeconds: z
     .number()
     .int('ttlSeconds must be an integer')
@@ -146,6 +153,7 @@ export interface MemoryRecord {
   readonly contentHash: string;
   readonly tags: readonly string[];
   readonly importance: number;
+  readonly source: string;
   readonly expiresAt: number | null;
   readonly createdAt: number;
   readonly updatedAt: number;

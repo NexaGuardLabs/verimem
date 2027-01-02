@@ -26,6 +26,7 @@ export interface InsertMemoryParams {
   readonly contentHash: string;
   readonly tags: readonly string[];
   readonly importance: number;
+  readonly source?: string;
   readonly expiresAt: number | null;
   readonly now: number;
 }

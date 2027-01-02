@@ -43,7 +43,7 @@ export class MemoryEngine {
       return err(formatZodError(parsed.error));
     }
 
-    const { userId, agentId, tags, importance, ttlSeconds } = parsed.data;
+    const { userId, agentId, tags, importance, source, ttlSeconds } = parsed.data;
     const rawContent = parsed.data.content;
     const content = this.env.redactPii ? this.env.redactor.redact(rawContent) : rawContent;
     const contentHash = computeContentHash(content);
@@ -73,6 +73,7 @@ export class MemoryEngine {
       contentHash,
       tags,
       importance,
+      source,
       expiresAt,
       now,
     });
@@ -212,6 +213,48 @@ export class MemoryEngine {
       exportedAt: now,
       count: memories.length,
       memories,
+    });
+  }
+
+  exportUserMemoriesMarkdown(userId: string): Result<{
+    readonly userId: string;
+    readonly exportedAt: number;
+    readonly count: number;
+    readonly markdown: string;
+  }> {
+    const parsed = UserIdSchema.safeParse(userId);
+    if (!parsed.success) {
+      return err(formatZodError(parsed.error));
+    }
+
+    const now = this.env.clock.now();
+    const memories = this.env.store.exportAll(parsed.data, now);
+    const header = [
+      `# VeriMem Export — \`${parsed.data}\``,
+      '',
+      `- Exported: ${new Date(now).toISOString()}`,
+      `- Count: ${memories.length}`,
+      '',
+    ];
+
+    const body = memories.map((m) => {
+      const tags = m.tags.length > 0 ? m.tags.join(', ') : 'none';
+      const created = new Date(m.createdAt).toISOString();
+      return [
+        `## ${m.id}`,
+        `- **Source:** ${m.source} | **Agent:** ${m.agentId} | **Importance:** ${m.importance}/5 | **Tags:** ${tags}`,
+        `- **Created:** ${created}`,
+        '',
+        m.content,
+        '',
+      ].join('\n');
+    });
+
+    return ok({
+      userId: parsed.data,
+      exportedAt: now,
+      count: memories.length,
+      markdown: [...header, ...body].join('\n'),
     });
   }
 
