@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import 'dotenv/config';
+import { existsSync, writeFileSync } from 'node:fs';
 import { createApp, resolveServeConfig } from './api/server.js';
 import { MemoryEngine } from './core/engine.js';
 import { SystemClock } from './core/env.js';
@@ -74,7 +75,35 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  console.error(`Unknown command: "${command}". Use "serve", "mcp", or "purge".`);
+  if (command === 'export') {
+    const userId = process.argv[3] ?? '';
+    const args = process.argv.slice(4);
+    const outIdx = args.indexOf('--out');
+    const outPath = outIdx >= 0 ? args[outIdx + 1] : undefined;
+    const force = args.includes('--force');
+
+    const result = engine.exportUserMemoriesMarkdown(userId);
+    store.close();
+    if (!result.ok) {
+      console.error(`Export failed: ${result.error.message}`);
+      process.exit(1);
+    }
+
+    if (outPath) {
+      if (existsSync(outPath) && !force) {
+        console.error(`Refusing to overwrite existing file "${outPath}" without --force.`);
+        process.exit(1);
+      }
+      writeFileSync(outPath, result.value.markdown, 'utf8');
+      console.log(`Exported ${result.value.count} memories for "${result.value.userId}" to ${outPath}.`);
+      process.exit(0);
+    }
+
+    console.log(result.value.markdown);
+    process.exit(0);
+  }
+
+  console.error(`Unknown command: "${command}". Use "serve", "mcp", "purge", or "export".`);
   store.close();
   process.exit(1);
 }

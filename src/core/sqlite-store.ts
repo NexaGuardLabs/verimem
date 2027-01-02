@@ -22,6 +22,7 @@ interface RawMemoryRow {
   content_hash: string;
   tags_json: string;
   importance: number;
+  source?: string | null;
   expires_at: number | null;
   created_at: number;
   updated_at: number;
@@ -51,6 +52,7 @@ function rowToRecord(row: RawMemoryRow): MemoryRecord {
     contentHash: row.content_hash,
     tags: parsedTags,
     importance: row.importance,
+    source: row.source ?? 'manual',
     expiresAt: row.expires_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -59,13 +61,14 @@ function rowToRecord(row: RawMemoryRow): MemoryRecord {
 }
 
 /**
- * Sanitizes free-text into safe FTS5 OR-joined quoted terms so arbitrary input
- * never triggers FTS5 syntax errors.
+ * Sanitizes free-text into safe FTS5 OR-joined quoted terms while preserving
+ * Unicode combining marks (\p{M}) used by Hindi/Marathi (Devanagari).
  */
 export function buildSafeFtsQuery(rawQuery: string): string | null {
   const tokens = rawQuery
+    .normalize('NFC')
     .trim()
-    .split(/[^\p{L}\p{N}_]+/u)
+    .split(/[^\p{L}\p{M}\p{N}_]+/u)
     .map((t) => t.trim())
     .filter((t) => t.length > 0);
 
@@ -124,6 +127,7 @@ export class SqliteMemoryStore implements MemoryStore {
         content_hash TEXT NOT NULL,
         tags_json TEXT NOT NULL DEFAULT '[]',
         importance INTEGER NOT NULL DEFAULT 3,
+        source TEXT NOT NULL DEFAULT 'manual',
         expires_at INTEGER,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
@@ -160,15 +164,21 @@ export class SqliteMemoryStore implements MemoryStore {
         VALUES (new.rowid, new.content, new.tags_json);
       END;
     `);
+
+    const cols = this.db.prepare('PRAGMA table_info(memories)').all() as { name: string }[];
+    if (!cols.some((c) => c.name === 'source')) {
+      this.db.exec("ALTER TABLE memories ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'");
+    }
   }
 
   insert(params: InsertMemoryParams): MemoryRecord {
     const tagsJson = JSON.stringify(params.tags);
+    const source = params.source ?? 'manual';
     const stmt = this.db.prepare(`
       INSERT INTO memories (
         id, user_id, agent_id, content, content_hash, tags_json,
-        importance, expires_at, created_at, updated_at, deleted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+        importance, source, expires_at, created_at, updated_at, deleted_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
     `);
 
     stmt.run(
@@ -179,6 +189,7 @@ export class SqliteMemoryStore implements MemoryStore {
       params.contentHash,
       tagsJson,
       params.importance,
+      source,
       params.expiresAt,
       params.now,
       params.now,
@@ -192,6 +203,7 @@ export class SqliteMemoryStore implements MemoryStore {
       contentHash: params.contentHash,
       tags: [...params.tags],
       importance: params.importance,
+      source,
       expiresAt: params.expiresAt,
       createdAt: params.now,
       updatedAt: params.now,
@@ -263,6 +275,58 @@ export class SqliteMemoryStore implements MemoryStore {
       scored.push({
         ...record,
         score: computeHybridScore(row.bm25_rank, record.importance, record.updatedAt, params.now),
+      });
+      if (scored.length >= params.limit) {
+        break;
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length > 0) {
+      return scored;
+    }
+
+    // Fallback NFC substring/token match for Indic scripts (Hindi/Marathi) and mixed-language queries
+    // where FTS5 unicode61 tokenization may miss combining marks or partial stems.
+    const queryTokens = params.query
+      .normalize('NFC')
+      .toLowerCase()
+      .split(/[^\p{L}\p{M}\p{N}_]+/u)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+    if (queryTokens.length === 0) {
+      return scored;
+    }
+
+    const activeSql = `
+      SELECT * FROM memories
+      WHERE user_id = ?
+        ${agentClause.replace(/m\./g, '')}
+        AND deleted_at IS NULL
+        AND (expires_at IS NULL OR expires_at > ?)
+      ORDER BY importance DESC, updated_at DESC
+    `;
+    const activeArgs: unknown[] = [params.userId];
+    if (params.agentId) {
+      activeArgs.push(params.agentId);
+    }
+    activeArgs.push(params.now);
+
+    const candidates = this.db.prepare(activeSql).all(...activeArgs) as RawMemoryRow[];
+    for (const row of candidates) {
+      const record = rowToRecord(row);
+      if (!matchesAllTags(record.tags, params.tags)) {
+        continue;
+      }
+      const haystack = `${record.content} ${record.tags.join(' ')}`.normalize('NFC').toLowerCase();
+      const hits = queryTokens.filter((tok) => haystack.includes(tok)).length;
+      if (hits === 0) {
+        continue;
+      }
+      const rank = -(hits / queryTokens.length) * 5;
+      scored.push({
+        ...record,
+        score: computeHybridScore(rank, record.importance, record.updatedAt, params.now),
       });
       if (scored.length >= params.limit) {
         break;

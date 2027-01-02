@@ -54,6 +54,7 @@ export class MemStore implements MemoryStore {
       contentHash: params.contentHash,
       tags: [...params.tags],
       importance: params.importance,
+      source: params.source ?? 'manual',
       expiresAt: params.expiresAt,
       createdAt: params.now,
       updatedAt: params.now,
